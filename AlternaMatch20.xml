@@ -1,0 +1,191 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xml xmlns="https://developers.google.com/blockly/xml" is_dbot="true">
+  <variables>
+    <variable id="prediction">prediction</variable>
+    <variable id="toggle">toggle</variable>
+    <variable id="most_digit">most_digit</variable>
+    <variable id="second_digit">second_digit</variable>
+    <variable id="stake">stake</variable>
+    <variable id="profit">profit</variable>
+  </variables>
+
+  <!-- Trade Definition -->
+  <block type="trade_definition" deletable="false" x="0" y="0">
+    <statement name="TRADE_OPTIONS">
+      <block type="trade_definition_market">
+        <field name="MARKET_LIST">synthetic_index</field>
+        <field name="SUBMARKET_LIST">random_index</field>
+        <field name="SYMBOL_LIST">1HZ10V</field>
+        <next>
+          <block type="trade_definition_tradetype">
+            <field name="TRADETYPECAT_LIST">digits</field>
+            <field name="TRADETYPE_LIST">matchesdiffers</field>
+            <next>
+              <block type="trade_definition_contracttype">
+                <field name="TYPE_LIST">DIGITMATCH</field>
+                <next>
+                  <block type="trade_definition_stake">
+                    <value name="STAKE">
+                      <block type="math_number">
+                        <field name="NUM">1</field>
+                      </block>
+                    </value>
+                    <next>
+                      <block type="trade_definition_duration">
+                        <value name="DURATION">
+                          <block type="math_number">
+                            <field name="NUM">5</field>
+                          </block>
+                        </value>
+                        <value name="DURUNIT_LIST">
+                          <shadow type="trade_definition_durationtype">
+                            <field name="DURUNIT_LIST">t</field>
+                          </shadow>
+                        </value>
+                      </block>
+                    </next>
+                  </block>
+                </next>
+              </block>
+            </next>
+          </block>
+        </next>
+      </block>
+    </statement>
+
+    <!-- Initialization -->
+    <statement name="INITIALIZATION">
+      <block type="variables_set">
+        <field name="VAR" id="toggle">toggle</field>
+        <value name="VALUE">
+          <block type="math_number">
+            <field name="NUM">0</field>
+          </block>
+        </value>
+        <next>
+          <block type="variables_set">
+            <field name="VAR" id="stake">stake</field>
+            <value name="VALUE">
+              <block type="math_number">
+                <field name="NUM">1</field>
+              </block>
+            </value>
+          </block>
+        </next>
+      </block>
+    </statement>
+
+    <!-- Main Loop -->
+    <statement name="SUBMARKET">
+      <block type="controls_repeat_ext">
+        <value name="TIMES">
+          <block type="math_constant">
+            <field name="CONSTANT">INFINITY</field>
+          </block>
+        </value>
+        <statement name="DO">
+
+          <!-- Collect last 20 digits and find most common -->
+          <block type="variables_set">
+            <field name="VAR" id="most_digit">most_digit</field>
+            <value name="VALUE">
+              <block type="text_getLastDigit">
+                <value name="INDEX">
+                  <block type="math_number">
+                    <field name="NUM">20</field>
+                  </block>
+                </value>
+              </block>
+            </value>
+            <next>
+              <block type="variables_set">
+                <field name="VAR" id="second_digit">second_digit</field>
+                <value name="VALUE">
+                  <block type="text_getLastDigit">
+                    <value name="INDEX">
+                      <block type="math_number">
+                        <field name="NUM">20</field>
+                      </block>
+                    </value>
+                  </block>
+                </value>
+                <next>
+
+                  <!-- Alternation Logic: Toggle between most and second most -->
+                  <block type="controls_if">
+                    <value name="IF0">
+                      <block type="logic_compare">
+                        <field name="OP">EQ</field>
+                        <value name="A">
+                          <block type="variables_get">
+                            <field name="VAR" id="toggle">toggle</field>
+                          </block>
+                        </value>
+                        <value name="B">
+                          <block type="math_number">
+                            <field name="NUM">0</field>
+                          </block>
+                        </value>
+                      </block>
+                    </value>
+                    <statement name="DO0">
+                      <!-- Trade the most appearing digit -->
+                      <block type="variables_set">
+                        <field name="VAR" id="prediction">prediction</field>
+                        <value name="VALUE">
+                          <block type="variables_get">
+                            <field name="VAR" id="most_digit">most_digit</field>
+                          </block>
+                        </value>
+                        <next>
+                          <block type="variables_set">
+                            <field name="VAR" id="toggle">toggle</field>
+                            <value name="VALUE">
+                              <block type="math_number">
+                                <field name="NUM">1</field>
+                              </block>
+                            </value>
+                          </block>
+                        </next>
+                      </block>
+                    </statement>
+                    <statement name="ELSE">
+                      <!-- Trade the second most appearing digit -->
+                      <block type="variables_set">
+                        <field name="VAR" id="prediction">prediction</field>
+                        <value name="VALUE">
+                          <block type="variables_get">
+                            <field name="VAR" id="second_digit">second_digit</field>
+                          </block>
+                        </value>
+                        <next>
+                          <block type="variables_set">
+                            <field name="VAR" id="toggle">toggle</field>
+                            <value name="VALUE">
+                              <block type="math_number">
+                                <field name="NUM">0</field>
+                              </block>
+                            </value>
+                          </block>
+                        </next>
+                      </block>
+                    </statement>
+                  </block>
+
+                </next>
+              </block>
+            </next>
+          </block>
+
+        </statement>
+      </block>
+    </statement>
+
+    <!-- Purchase -->
+    <statement name="BEFORE_PURCHASE">
+      <block type="purchase">
+        <field name="PURCHASE_LIST">DIGITMATCH</field>
+      </block>
+    </statement>
+  </block>
+</xml>
